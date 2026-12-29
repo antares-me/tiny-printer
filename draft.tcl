@@ -56,7 +56,7 @@ proc draft::validate {data} {
   error "Неизвестный формат черновика"
  }
  foreach tab {text barcode qr} {dict get $data texts $tab}
- foreach {key min max} {size 8 96 density 1 255 frame 0 6 checklist 0 1} {
+ foreach {key min max} {size 8 96 density 1 255 frame 0 7 checklist 0 1} {
   set value [dict get $data $key]
   if {![string is integer -strict $value] || $value<$min || $value>$max} {error "Неверное поле $key"}
  }

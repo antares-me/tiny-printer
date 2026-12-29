@@ -5,7 +5,7 @@ set mode text
 set previous text
 array set content {text {} qr {} barcode {}}
 set size 28
-set frameKeys {none clip cat leaf night post pixel}
+set frameKeys {none clip cat leaf night post pixel purity}
 set checklist 0
 set density 93
 set busy 0
@@ -77,7 +77,7 @@ foreach {key label} {text Текст image Фото qr QR-код barcode {Code 1
 }
 ttk::frame .left.decor
 ttk::label .left.decor.label -text "Рамка"
-ttk::combobox .left.decor.select -state readonly -width 15 -values {{Без рамки} Планшет Котик Листья {Луна и звёзды} Письмо Сердечки}
+ttk::combobox .left.decor.select -state readonly -width 15 -values {{Без рамки} Планшет Котик Листья {Луна и звёзды} Письмо Сердечки {Печать чистоты}}
 .left.decor.select current 0
 bind .left.decor.select <<ComboboxSelected>> {schedule}
 ttk::checkbutton .left.decor.list -text "Список дел" -variable checklist -command schedule

@@ -50,16 +50,16 @@ func TestFrameRepeat(t *testing.T) {
 		if name == "none" {
 			continue
 		}
-		p, err := framedPage(name, 320-b.top-b.bottom)
-		if err != nil {
-			t.Fatal(err)
-		}
 		f, err := frameFiles.Open("frames/" + name + ".png")
 		if err != nil {
 			t.Fatal(err)
 		}
 		src, err := png.Decode(f)
 		f.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, err := framedPage(name, src.Bounds().Dy()-b.top-b.bottom)
 		if err != nil {
 			t.Fatal(err)
 		}

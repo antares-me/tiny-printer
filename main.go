@@ -175,7 +175,7 @@ func run() error {
 	scan := flag.Bool("scan", false, "найти BLE-устройства")
 	status := flag.Bool("status", false, "проверить связь без печати")
 	device := flag.String("device", "", "имя Bluetooth или MAC-адрес")
-	style := flag.String("frame", "none", "рамка текста: none, clip, cat, leaf, night, post, pixel")
+	style := flag.String("frame", "none", "рамка текста: none, clip, cat, leaf, night, post, pixel, purity")
 	checklist := flag.Bool("checklist", false, "добавить квадратики к строкам списка")
 	msg := flag.String("text", "", "текст или - для stdin")
 	file := flag.String("image", "", "изображение PNG или JPEG")

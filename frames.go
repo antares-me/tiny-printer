@@ -15,13 +15,14 @@ var frameFiles embed.FS
 type border struct{ side, top, bottom, period int }
 
 var borders = map[string]border{
-	"none":  {8, 8, 8, 1},
-	"clip":  {37, 68, 76, 1},
-	"cat":   {30, 92, 60, 1},
-	"leaf":  {40, 108, 108, 1},
-	"night": {32, 74, 65, 1},
-	"post":  {36, 65, 42, 24},
-	"pixel": {32, 68, 62, 1},
+	"none":   {8, 8, 8, 1},
+	"clip":   {37, 68, 76, 1},
+	"cat":    {30, 92, 60, 1},
+	"leaf":   {40, 108, 108, 1},
+	"night":  {32, 74, 65, 1},
+	"post":   {36, 65, 42, 24},
+	"pixel":  {32, 68, 62, 1},
+	"purity": {43, 225, 75, 1},
 }
 
 func framedPage(name string, body int) (*image.Gray, error) {
