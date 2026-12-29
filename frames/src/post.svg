@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="384" height="320" fill="white" stroke="black" stroke-width="3" stroke-linejoin="round">
+<defs><pattern id="stripe" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M-5 5L5 -5M0 24L24 0M19 29L29 19" stroke-width="7"/></pattern></defs>
+<rect x="10" y="17" width="364" height="284" rx="5" fill="url(#stripe)"/>
+<rect x="22" y="29" width="340" height="260" rx="2"/>
+<g transform="translate(192 31) rotate(-7)">
+<rect x="-32" y="-19" width="64" height="40" rx="3"/>
+<path d="M-31 19L-9 0M31 19L9 0M-31 -17L0 6L31 -17"/>
+<path d="M0 12L-9 3Q-13 -8 0 -4Q13 -8 9 3Z" fill="black" stroke="white" stroke-width="2"/>
+</g>
+<g fill="none" stroke-linecap="round"><path id="wave" d="M233 34Q244 30 256 35T281 36T307 37"/><use xlink:href="#wave" y="7"/><use xlink:href="#wave" y="14"/></g>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="384" height="320" fill="none" stroke="black" stroke-width="3" stroke-linecap="round">
+<path d="M16 83V304H300M84 16H368V237"/>
+<path d="M25 92V295H289M95 25H359V228" stroke-width="2"/>
+<g id="sprig">
+<path d="M13 105C16 65 34 19 108 12M28 52Q43 37 75 40M44 34Q41 58 26 74"/>
+<g fill="black" stroke="none">
+<path d="M19 78Q-1 67 8 44Q24 55 19 78M30 50Q11 36 25 13Q39 28 30 50M44 34Q39 10 65 5Q64 25 44 34M65 21Q73 1 98 7Q87 20 65 21M71 17Q90 16 101 32Q78 36 71 17M46 41Q61 24 83 44Q64 55 46 41M37 59Q60 47 66 66Q49 71 37 59M22 78Q34 61 48 78Q38 88 22 78"/>
+<circle cx="13" cy="30" r="4"/><circle cx="45" cy="10" r="3"/><circle cx="54" cy="82" r="3"/><circle cx="33" cy="93" r="4"/><circle cx="91" cy="48" r="3"/></g>
+</g>
+<use xlink:href="#sprig" transform="rotate(180 192 160)"/>
+</svg>

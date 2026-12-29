@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="384" height="320" fill="white" stroke="black" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="12" y="60" width="360" height="237" rx="23"/>
+<path d="M122 59Q119 45 131 34L129 9Q131 3 138 8L162 20Q192 12 222 20L246 8Q253 3 255 9L253 34Q265 45 262 59" />
+<path d="M139 28L138 16L151 23ZM245 28L246 16L233 23Z" stroke-width="2" fill="black"/>
+<path d="M148 45Q155 35 162 45M222 45Q229 35 236 45M181 48Q185 55 192 47Q199 55 203 48M189 44H195L192 47Z"/>
+<path d="M137 46L107 41M137 51L108 54M247 46L277 41M247 51L276 54" stroke-width="3"/>
+<g id="paw"><rect x="107" y="49" width="42" height="30" rx="15"/><path d="M122 69V77M134 69V77" stroke-width="3"/></g>
+<use xlink:href="#paw" x="128"/>
+<g id="foot" fill="black" stroke="none"><path d="M159 303Q146 310 144 300Q145 292 154 288Q159 283 164 288Q173 292 174 300Q172 310 159 303Z"/><ellipse cx="145" cy="286" rx="4" ry="5"/><ellipse cx="159" cy="279" rx="4" ry="6"/><ellipse cx="173" cy="286" rx="4" ry="5"/></g>
+<rect x="126" y="269" width="132" height="44" stroke="none"/>
+<use xlink:href="#foot"/><use xlink:href="#foot" x="66"/>
+<path d="M192 302L183 293C176 283 187 278 192 286C197 278 208 283 201 293Z" fill="black" stroke-width="2"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="384" height="320" fill="black">
+<path stroke="black" stroke-width="5" fill="none" d="M110 26H30V34H22V42H14V282H22V290H30V298H354V290H362V282H370V42H362V34H354V26H274"/>
+<defs><path id="heart" d="M0 0H6V-6H18V0H24V-6H36V0H42V18H36V24H30V30H24V36H18V30H12V24H6V18H0Z M6 6V12H12V6Z" fill-rule="evenodd"/></defs>
+<use xlink:href="#heart" x="171" y="14"/>
+<use xlink:href="#heart" transform="translate(124 18) scale(.67)"/>
+<use xlink:href="#heart" transform="translate(232 18) scale(.67)"/>
+<defs><path id="plus" d="M-3 -9H3V-3H9V3H3V9H-3V3H-9V-3H-3Z"/></defs>
+<use xlink:href="#plus" x="46" y="49"/><use xlink:href="#plus" x="338" y="49"/>
+<use xlink:href="#plus" x="46" y="275"/><use xlink:href="#plus" x="338" y="275"/>
+<path d="M152 298H232" stroke="white" stroke-width="8"/>
+<path d="M162 298H222" stroke="black" stroke-width="10" stroke-dasharray="10 15"/>
+</svg>
