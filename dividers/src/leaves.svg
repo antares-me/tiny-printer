@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="368" height="40">
+ <defs>
+  <g id="branch">
+   <path fill="none" stroke="black" stroke-width="2.5" d="M12 24Q74 8 129 23Q162 32 184 20"/>
+   <path id="leaf" d="M0 0Q-5 -14 -21 -16Q-15 -1 0 0"/>
+   <use xlink:href="#leaf" x="56" y="17"/><use xlink:href="#leaf" x="91" y="17"/><use xlink:href="#leaf" x="126" y="22"/><use xlink:href="#leaf" x="159" y="26"/>
+   <use xlink:href="#leaf" transform="translate(41 18) scale(1 -1)"/><use xlink:href="#leaf" transform="translate(75 16) scale(1 -1)"/><use xlink:href="#leaf" transform="translate(109 19) scale(1 -1)"/><use xlink:href="#leaf" transform="translate(144 25) scale(.82 -.82)"/>
+   <circle cx="9" cy="25" r="4"/><circle cx="132" cy="9" r="3"/><circle cx="53" cy="30" r="3"/>
+  </g>
+ </defs>
+ <use xlink:href="#branch"/><use xlink:href="#branch" transform="translate(368 0) scale(-1 1)"/>
+ <path d="M184 26Q170 15 184 2Q198 15 184 26"/>
+</svg>

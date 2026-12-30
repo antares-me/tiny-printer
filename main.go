@@ -11,14 +11,7 @@ import (
 	"io"
 	"os"
 	"os/signal"
-	"strings"
 	"time"
-	"unicode/utf8"
-
-	"golang.org/x/image/font"
-	"golang.org/x/image/font/gofont/goregular"
-	"golang.org/x/image/font/opentype"
-	"golang.org/x/image/math/fixed"
 )
 
 const width = 384
@@ -28,92 +21,19 @@ func page(h int) (*image.Gray, error) {
 	if h < 1 || h > maxHeight {
 		return nil, fmt.Errorf("высота %d вне диапазона 1–%d строк", h, maxHeight)
 	}
-	p := image.NewGray(image.Rect(0, 0, width, max(90, h)))
+	return whiteCanvas(width, max(90, h)), nil
+}
+
+func whiteCanvas(w, h int) *image.Gray {
+	p := image.NewGray(image.Rect(0, 0, w, h))
 	for i := range p.Pix {
 		p.Pix[i] = 255
 	}
-	return p, nil
+	return p
 }
 
 func renderText(s string, size int) (*image.Gray, error) {
 	return renderNote(s, size, "none", false)
-}
-
-func renderNote(s string, size int, style string, checklist bool) (*image.Gray, error) {
-	b, ok := borders[style]
-	if !ok {
-		return nil, fmt.Errorf("неизвестная рамка %q", style)
-	}
-
-	if !utf8.ValidString(s) || strings.TrimSpace(s) == "" {
-		return nil, fmt.Errorf("нужен непустой текст UTF-8")
-	}
-	if size < 8 || size > 96 {
-		return nil, fmt.Errorf("размер шрифта от 8 до 96")
-	}
-	f, err := opentype.Parse(goregular.TTF)
-	if err != nil {
-		return nil, err
-	}
-	face, err := opentype.NewFace(f, &opentype.FaceOptions{Size: float64(size), DPI: 72})
-	if err != nil {
-		return nil, err
-	}
-	defer face.Close()
-	m := face.Metrics()
-	step := m.Height.Ceil() + 3
-	box := min(36, max(8, size*2/3))
-	left := b.side
-	if checklist {
-		left += box + max(6, box/2)
-	}
-	available := width - left - b.side
-	var lines []string
-	starts := make(map[int]bool)
-	for _, para := range strings.Split(strings.TrimSuffix(strings.ReplaceAll(s, "\r\n", "\n"), "\n"), "\n") {
-		if checklist && strings.TrimSpace(para) != "" {
-			starts[len(lines)] = true
-		}
-		var line string
-		for _, word := range strings.Fields(para) {
-			if line != "" {
-				if font.MeasureString(face, line+" "+word).Ceil() <= available {
-					line += " " + word
-					continue
-				}
-				lines = append(lines, line)
-				line = ""
-			}
-			for _, r := range word {
-				if _, ok := face.GlyphAdvance(r); !ok {
-					return nil, fmt.Errorf("в шрифте нет символа %q", r)
-				}
-				if font.MeasureString(face, line+string(r)).Ceil() > available {
-					lines = append(lines, line)
-					line = ""
-				}
-				line += string(r)
-				if len(lines)*step > maxHeight {
-					return nil, fmt.Errorf("слишком длинный текст")
-				}
-			}
-		}
-		lines = append(lines, line)
-	}
-	p, err := framedPage(style, len(lines)*step)
-	if err != nil {
-		return nil, err
-	}
-	d := font.Drawer{Dst: p, Src: image.Black, Face: face}
-	for i, line := range lines {
-		baseline := b.top + m.Ascent.Ceil() + i*step
-		if starts[i] {
-			drawBox(p, b.side, baseline-(size*7/10+box)/2, box)
-		}
-		d.Dot = fixed.P(left, baseline)
-		d.DrawString(line)
-	}
-	return p, nil
 }
 
 func renderImage(path string) (*image.Gray, error) {
@@ -136,9 +56,10 @@ func renderImage(path string) (*image.Gray, error) {
 
 // Floyd–Steinberg distributes the quantization error to unprocessed pixels.
 func monochrome(p *image.Gray, dither bool) {
-	var row, next [width + 2]int
+	w := p.Rect.Dx()
+	row, next := make([]int, w+2), make([]int, w+2)
 	for y := 0; y < p.Rect.Dy(); y++ {
-		for x := 1; x <= width; x++ {
+		for x := 1; x <= w; x++ {
 			v := int(p.GrayAt(x-1, y).Y) + row[x]/16
 			ink := 0
 			if v >= 128 {
@@ -153,7 +74,8 @@ func monochrome(p *image.Gray, dither bool) {
 				next[x+1] += e
 			}
 		}
-		row, next = next, [width + 2]int{}
+		row, next = next, row
+		clear(next)
 	}
 }
 
@@ -177,6 +99,18 @@ func run() error {
 	device := flag.String("device", "", "имя Bluetooth или MAC-адрес")
 	style := flag.String("frame", "none", "рамка текста: none, clip, cat, leaf, night, post, pixel, purity")
 	checklist := flag.Bool("checklist", false, "добавить квадратики к строкам списка")
+	var opt typography
+	flag.StringVar(&opt.family, "font", "Go", "шрифт Go, Go Mono или системное семейство")
+	flag.StringVar(&opt.align, "align", "left", "выравнивание left, center, right")
+	flag.BoolVar(&opt.heavy, "bold", false, "жирный текст")
+	flag.BoolVar(&opt.slanted, "italic", false, "наклонный текст")
+	flag.BoolVar(&opt.underlined, "underline", false, "подчёркнутый текст")
+	flag.BoolVar(&opt.crossed, "strike", false, "зачёркнутый текст")
+	flag.BoolVar(&opt.along, "along", false, "печатать текст вдоль ленты")
+	flag.StringVar(&opt.spans, "styles", "", "файл диапазонов форматирования редактора")
+	var columns []string
+	flag.Func("column", "колонка text:текст, qr:данные или image:путь (2–3 раза)", func(v string) error { columns = append(columns, v); return nil })
+	ratio := flag.String("ratio", "", "ширины колонок: 1:1, 1:2, 2:1 или 1:1:1")
 	msg := flag.String("text", "", "текст или - для stdin")
 	file := flag.String("image", "", "изображение PNG или JPEG")
 	size := flag.Int("size", 28, "размер текста в пикселях")
@@ -184,7 +118,7 @@ func run() error {
 	density := flag.Int("density", 93, "плотность 1–255")
 	delay := flag.Duration("delay", 12*time.Millisecond, "пауза между пакетами")
 	flag.Usage = func() {
-		fmt.Fprintln(os.Stderr, "tp [-gui | -scan | -status | -save-device MAC | -text текст | -image файл | -qr данные | -barcode данные] [параметры]")
+		fmt.Fprintln(os.Stderr, "tp [-gui | -scan | -status | -save-device MAC | -text текст | -image файл | -qr данные | -barcode данные | -column тип:значение -column тип:значение] [параметры]")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
@@ -192,7 +126,7 @@ func run() error {
 		*gui = true
 	}
 	n := 0
-	for _, v := range []bool{*gui, *save != "", *qr != "", *barcode != "", *scan, *status, *msg != "", *file != ""} {
+	for _, v := range []bool{*gui, *save != "", *qr != "", *barcode != "", *scan, *status, *msg != "", *file != "", len(columns) > 0} {
 		if v {
 			n++
 		}
@@ -201,8 +135,14 @@ func run() error {
 		flag.Usage()
 		return fmt.Errorf("выберите один режим")
 	}
-	if (*style != "none" || *checklist) && *msg == "" {
-		return fmt.Errorf("-frame и -checklist применяются к -text")
+	if *ratio != "" && len(columns) == 0 {
+		return fmt.Errorf("-ratio требует -column")
+	}
+	if len(columns) > 0 && (*style != "none" || opt.along || opt.spans != "") {
+		return fmt.Errorf("рамки, -along и -styles недоступны для колонок")
+	}
+	if (*style != "none" || *checklist || opt != (typography{family: "Go", align: "left"})) && *msg == "" && len(columns) == 0 {
+		return fmt.Errorf("форматирование доступно для -text")
 	}
 	if *save != "" {
 		return saveDevice(*save)
@@ -228,7 +168,9 @@ func run() error {
 	}
 	var p *image.Gray
 	var err error
-	if *qr != "" {
+	if len(columns) > 0 {
+		p, err = renderColumns(columns, *ratio, *size, *checklist, opt)
+	} else if *qr != "" {
 		p, err = renderCode(*qr, true)
 	} else if *barcode != "" {
 		p, err = renderCode(*barcode, false)
@@ -245,7 +187,7 @@ func run() error {
 		if len(*msg) > 65536 {
 			return fmt.Errorf("текст длиннее 64 КиБ")
 		}
-		p, err = renderNote(*msg, *size, *style, *checklist)
+		p, err = renderStyled(*msg, *size, *style, *checklist, opt)
 	}
 	if err != nil {
 		return err

@@ -7,12 +7,13 @@ namespace eval draft {
 
 proc draft::snapshot {} {
  set texts [array get ::content]
- if {$::mode ne "image"} {dict set texts $::mode [.left.input get 1.0 end-1c]}
+ if {$::mode ni {image columns}} {dict set texts $::mode [.left.input get 1.0 end-1c]}
  set photos {}
  foreach id $::album::ids {
   lappend photos [list $::album::s($id,file) $::album::s($id,turn) $::album::s($id,flip) $::album::s($id,crop)]
  }
- return [dict create version 1 mode $::mode texts $texts size $::size density $::density \
+ return [dict create version 1 columns [columns::snapshot] mode $::mode texts $texts size $::size density $::density \
+   family $::editor::family direction $::editor::direction ranges [editor::ranges] whole $::editor::whole \
    frame [.left.decor.select current] checklist $::checklist photos $photos \
    selected [lsearch -exact $::album::ids $::album::current]]
 }
@@ -34,6 +35,9 @@ proc draft::save {} {
  dict for {tab value} [dict get $data texts] {
   if {$value ne ""} {set hasContent 1}
  }
+ foreach item [lrange [dict get $data columns] 1 end] {
+  if {[lindex $item 1] ne "" || [lindex $item 2] ne ""} {set hasContent 1}
+ }
  if {$hasContent} {
   validate $data
   file mkdir [file dirname $path]
@@ -52,13 +56,32 @@ proc draft::save {} {
 }
 
 proc draft::validate {data} {
- if {[dict get $data version] ne "1" || [dict get $data mode] ni {text qr barcode image}} {
+ if {[dict get $data version] ne "1" || [dict get $data mode] ni {text qr barcode image columns}} {
   error "Неизвестный формат черновика"
+ }
+ if {[dict exists $data columns]} {
+  set cols [dict get $data columns]
+  if {[llength $cols]!=4 || [lindex $cols 0] ni {1:1 1:2 2:1 1:1:1}} {error "Неверная ширина колонок"}
+  foreach item [lrange $cols 1 end] {
+   if {[llength $item]!=3 || [lindex $item 0] ni $::columns::types} {error "Неверный тип колонки"}
+  }
  }
  foreach tab {text barcode qr} {dict get $data texts $tab}
  foreach {key min max} {size 8 96 density 1 255 frame 0 7 checklist 0 1} {
   set value [dict get $data $key]
   if {![string is integer -strict $value] || $value<$min || $value>$max} {error "Неверное поле $key"}
+ }
+ if {[dict exists $data family]} {
+  if {[dict get $data direction] ni {Поперёк Вдоль}} {error "Неверное направление печати"}
+  foreach tag [dict get $data whole] {
+   if {$tag ni $::editor::names} {error "Неверное начертание"}
+  }
+  dict for {tag pairs} [dict get $data ranges] {
+   if {$tag ni $::editor::names || [llength $pairs]%2} {error "Неверное форматирование"}
+   foreach index $pairs {
+    if {![regexp {^[0-9]+[.][0-9]+$} $index]} {error "Неверная позиция в тексте"}
+   }
+  }
  }
  set selected [dict get $data selected]
  if {![string is integer -strict $selected]} {error "Неверный номер снимка"}
@@ -75,6 +98,13 @@ proc draft::restore {data} {
  foreach tab {text barcode qr} {set ::content($tab) [dict get $data texts $tab]}
  foreach key {size density checklist mode} {set ::$key [dict get $data $key]}
  .left.decor.select current [dict get $data frame]
+ if {[dict exists $data family]} {
+  set ::editor::family [dict get $data family]
+  set ::editor::direction [dict get $data direction]
+  set ::editor::saved [dict get $data ranges]
+  set ::editor::whole [dict get $data whole]
+ }
+ if {[dict exists $data columns]} {columns::restore [dict get $data columns]}
  set ::previous image
  switchMode
  set paths {}

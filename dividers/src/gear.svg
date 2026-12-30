@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="368" height="40">
+ <defs>
+  <g id="rail"><path d="M4 20H68L76 12H142L151 20H167M28 26H102L110 18H134" fill="none" stroke="black" stroke-width="3"/><circle cx="5" cy="20" r="4"/><circle cx="134" cy="18" r="4"/><path d="M76 28H141L148 22H156" fill="none" stroke="black" stroke-width="2"/></g>
+  <path id="teeth" d="M-3 -19H3V19H-3ZM-19 -3H19V3H-19Z"/>
+ </defs>
+ <use xlink:href="#rail"/><use xlink:href="#rail" transform="translate(368 0) scale(-1 1)"/>
+ <g transform="translate(184 20)"><use xlink:href="#teeth"/><use xlink:href="#teeth" transform="rotate(45)"/><circle r="15"/><circle fill="white" r="10"/><circle r="7"/><circle fill="white" r="3"/></g>
+</svg>

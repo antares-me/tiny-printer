@@ -100,17 +100,20 @@ func readPhoto(path string) (image.Image, error) {
 }
 
 func (e photoEdit) printImage(src image.Image) (*image.Gray, error) {
+	return e.printAtWidth(src, width)
+}
+
+func (e photoEdit) printAtWidth(src image.Image, target int) (*image.Gray, error) {
 	rect, err := e.sourceRect(src.Bounds())
 	if err != nil {
 		return nil, err
 	}
 	w, h := e.dimensions(rect)
-	rows := max(1, int(math.Round(float64(h)*width/float64(w))))
+	rows := max(1, int(math.Round(float64(h)*float64(target)/float64(w))))
 	if rows > maxHeight {
 		return nil, fmt.Errorf("слишком узкая область, увеличьте ширину выделения")
 	}
-	dst := image.NewGray(image.Rect(0, 0, width, rows))
-	draw.Draw(dst, dst.Bounds(), image.White, image.Point{}, draw.Src)
+	dst := whiteCanvas(target, rows)
 	e.paint(dst, src, rect)
 	return dst, nil
 }
@@ -130,11 +133,13 @@ func savePNG(path string, p image.Image) error {
 		return err
 	}
 	err = png.Encode(f, p)
-	closeErr := f.Close()
-	if err != nil {
-		return err
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
 	}
-	return closeErr
+	if err != nil {
+		os.Remove(path)
+	}
+	return err
 }
 
 // The Tk editor starts one worker at a time, keeping image decoding out of

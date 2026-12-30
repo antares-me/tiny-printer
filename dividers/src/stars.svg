@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="368" height="40">
+ <defs>
+  <path id="star" d="M0 -18Q2 -3 15 0Q2 3 0 18Q-2 3 -15 0Q-2 -3 0 -18"/>
+  <g id="tail"><path d="M3 20L116 18L125 20L116 22Z"/><circle cx="133" cy="20" r="2.5"/><use xlink:href="#star" transform="translate(149 20) scale(.65)"/><circle cx="165" cy="10" r="2"/><circle cx="163" cy="30" r="1.7"/></g>
+ </defs>
+ <use xlink:href="#tail"/><use xlink:href="#tail" transform="translate(368 0) scale(-1 1)"/>
+ <use xlink:href="#star" x="184" y="20"/><path fill="white" d="M184 14L187 20L184 26L181 20Z"/>
+</svg>

@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"image"
 	"image/png"
@@ -13,6 +14,10 @@ import (
 )
 
 func renderCode(value string, qr bool) (*image.Gray, error) {
+	return codeAtWidth(value, qr, width)
+}
+
+func codeAtWidth(value string, qr bool, wanted int) (*image.Gray, error) {
 	if strings.TrimSpace(value) == "" || !utf8.ValidString(value) || len(value) > 4096 {
 		return nil, fmt.Errorf("проверьте содержимое кода")
 	}
@@ -33,6 +38,9 @@ func renderCode(value string, qr bool) (*image.Gray, error) {
 	cmd.Stderr = &diagnostic
 	raw, err := cmd.Output()
 	if err != nil {
+		if errors.Is(err, exec.ErrNotFound) {
+			return nil, fmt.Errorf("для QR-кодов и Code 128 установите Zint (команда zint)")
+		}
 		return nil, fmt.Errorf("Zint: %w %s", err, strings.TrimSpace(diagnostic.String()))
 	}
 	src, err := png.Decode(bytes.NewReader(raw))
@@ -40,9 +48,9 @@ func renderCode(value string, qr bool) (*image.Gray, error) {
 		return nil, err
 	}
 	// At scale 0.5 each module is one pixel, including quiet zones.
-	scale := width / src.Bounds().Dx()
+	scale := wanted / src.Bounds().Dx()
 	if scale < 2 {
-		return nil, fmt.Errorf("код слишком широк для 384 точек, сократите данные")
+		return nil, fmt.Errorf("код слишком широк для %d точек, сократите данные", wanted)
 	}
 	w := scale * src.Bounds().Dx()
 	h := scale * src.Bounds().Dy()
@@ -50,11 +58,8 @@ func renderCode(value string, qr bool) (*image.Gray, error) {
 	if !qr {
 		margin = 12
 	}
-	p, err := page(h + 2*margin)
-	if err != nil {
-		return nil, err
-	}
-	left := (width - w) / 2
+	p := whiteCanvas(wanted, h+2*margin)
+	left := (wanted - w) / 2
 	draw.NearestNeighbor.Scale(p, image.Rect(left, margin, left+w, margin+h), src, src.Bounds(), draw.Src, nil)
 	return p, nil
 }

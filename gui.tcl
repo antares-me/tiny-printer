@@ -71,7 +71,7 @@ ttk::frame .left -padding {20 4 20 0}
 pack .left -fill both -expand 1
 ttk::frame .left.tabs
 pack .left.tabs -fill x -pady {0 12}
-foreach {key label} {text Текст image Фото qr QR-код barcode {Code 128}} {
+foreach {key label} {text Текст image Фото qr QR-код barcode {Code 128} columns Колонки} {
  ttk::radiobutton .left.tabs.$key -variable mode -value $key -text $label -command switchMode
  pack .left.tabs.$key -side left -fill x -expand 1
 }
@@ -93,27 +93,35 @@ foreach {key label from to} {size Размер 8 96 density Плотность 1
 }
 text .left.input -font body -width 32 -height 9 -wrap word -undo 1 -padx 12 -pady 12 -relief flat -highlightthickness 1 -highlightbackground #c2ced6
 source -encoding utf-8 [file join $dir photos.tcl]
+source -encoding utf-8 [file join $dir editor.tcl]
+source -encoding utf-8 [file join $dir columns.tcl]
 source -encoding utf-8 [file join $dir draft.tcl]
 proc switchMode {} {
  global mode previous content
  if {$previous ne $mode} {
-  if {$previous ne "image"} {set content($previous) [.left.input get 1.0 end-1c]}
-  if {$mode ne "image"} {
+  if {$previous eq "text"} {editor::leave}
+  if {$previous ni {image columns}} {set content($previous) [.left.input get 1.0 end-1c]}
+  if {$mode ni {image columns}} {
    .left.input delete 1.0 end
    .left.input insert 1.0 $content($mode)
    .left.input edit reset
+   if {$mode eq "text"} {editor::enter}
   }
   set previous $mode
  }
  if {$mode eq "text"} {
-  pack .left.decor -before .left.hint -fill x -pady {0 6}
- } else {pack forget .left.decor}
- pack forget .left.input .left.photos
- .left.options.size configure -state [expr {$mode eq "text" ? "normal" : "disabled"}]
- .left.hint configure -text [dict get {text {Текст для печати} qr {Текст или ссылка} barcode {Цифры и латинские символы ASCII} image {Порядок печати}} $mode]
+  pack .left.type .left.format -before .left.hint -fill x -pady {0 6}
+  pack .left.decor .left.separator -before .left.hint -fill x -pady {0 6}
+ } else {pack forget .left.decor .left.separator .left.type .left.format}
+ pack forget .left.input .left.photos .left.columns
+ .left.options.size configure -state [expr {$mode in {text columns} ? "normal" : "disabled"}]
+ .left.hint configure -text [dict get {text {Текст для печати} qr {Текст или ссылка} barcode {Цифры и латинские символы ASCII} image {Порядок печати} columns {Колонки слева направо}} $mode]
  if {$mode eq "image"} {
   pack .left.photos -fill both -expand 1
   album::show
+ } elseif {$mode eq "columns"} {
+  columns::layout
+  pack .left.columns -fill both -expand 1
  } else {
   pack .left.input -fill both -expand 1
   focus .left.input
@@ -147,7 +155,7 @@ proc refresh {} {
  paper blank
  set value [.left.input get 1.0 end-1c]
  set style [lindex $frameKeys [.left.decor.select current]]
- if {($mode eq "image" && ![llength $::album::ids]) || ($mode ne "image" && [string trim $value] eq "")} {
+ if {($mode eq "image" && ![llength $::album::ids]) || ($mode ni {image columns} && [string trim $value] eq "")} {
   if {$mode eq "text" && $style ne "none"} {
    paper read [file join $dir $style.png] -format png -shrink
    .right.view configure -scrollregion {0 0 416 352}
@@ -160,9 +168,10 @@ proc refresh {} {
   file delete $png
   switch $mode {
    text {
-    exec $exe -preview $png -frame=$style -checklist=$checklist -size=$size -text - << $value
+    editor::preview $value $style
    }
    image {album::compose}
+   columns {columns::preview}
    qr {exec $exe -preview $png -qr=$value}
    barcode {exec $exe -preview $png -barcode=$value}
   }
@@ -229,6 +238,7 @@ bind .left.input <<Modified>> {if {[.left.input edit modified]} {.left.input edi
 trace add variable size write schedule
 trace add variable device write {apply {{args} {set ::charge "Заряд —"}}}
 trace add variable density write draft::schedule
+editor::fonts
 wm protocol . WM_DELETE_WINDOW draft::closeWindow
 switchMode
 draft::start

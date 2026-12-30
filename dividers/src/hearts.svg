@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="368" height="40">
+ <defs><path id="heart" d="M0 15C-10 6 -23 -6 -13 -13Q-6 -18 0 -9Q6 -18 13 -13C23 -6 10 6 0 15"/></defs>
+ <path d="M5 20H126M242 20H363" stroke="black" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 9"/>
+ <use xlink:href="#heart" x="184" y="21"/><use xlink:href="#heart" transform="translate(146 20) rotate(-13) scale(.6)"/><use xlink:href="#heart" transform="translate(222 20) rotate(13) scale(.6)"/>
+ <path d="M173 15Q175 10 179 13" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/>
+</svg>

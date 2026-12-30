@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="368" height="40">
+ <defs><g id="paw"><path d="M0 12C-20 20 -13 3 -5 -1Q0 -5 5 -1C13 3 20 20 0 12Z"/><ellipse cx="-5" cy="-11" rx="4" ry="6"/><ellipse cx="5" cy="-11" rx="4" ry="6"/><ellipse cx="-14" cy="-5" rx="3.5" ry="5"/><ellipse cx="14" cy="-5" rx="3.5" ry="5"/></g></defs>
+ <use xlink:href="#paw" transform="translate(184 22)"/><use xlink:href="#paw" transform="translate(130 19) rotate(-18) scale(.76)"/><use xlink:href="#paw" transform="translate(238 19) rotate(18) scale(.76)"/>
+ <path d="M6 20H104M264 20H362" fill="none" stroke="black" stroke-width="5" stroke-dasharray="1 11" stroke-linecap="round"/>
+</svg>

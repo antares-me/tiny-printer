@@ -14,6 +14,12 @@ var guiSource string
 //go:embed photos.tcl
 var photoSource string
 
+//go:embed editor.tcl
+var editorSource string
+
+//go:embed columns.tcl
+var columnsSource string
+
 //go:embed draft.tcl
 var draftSource string
 
@@ -43,6 +49,12 @@ func launchGUI(device string) error {
 		return err
 	}
 	if err = os.WriteFile(filepath.Join(dir, "draft.tcl"), []byte(draftSource), 0600); err != nil {
+		return err
+	}
+	if err = os.WriteFile(filepath.Join(dir, "editor.tcl"), []byte(editorSource), 0600); err != nil {
+		return err
+	}
+	if err = os.WriteFile(filepath.Join(dir, "columns.tcl"), []byte(columnsSource), 0600); err != nil {
 		return err
 	}
 	script := filepath.Join(dir, "gui.tcl")
